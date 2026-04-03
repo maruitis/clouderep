@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RecycleHelper.com</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Oswald:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/mansstils.css">
+</head>
+<body class="page-fade">
+
+<nav>
+  <a href="aboutus.html"    class="nav-link">About us</a>
+  <a href="ourmission.html" class="nav-link">Our mission</a>
+  <a href="donate.html"     class="nav-link">Donate</a>
+</nav>
+
+<div class="cloud cloud-left"><img src="images/cloud.png" alt="cloud"></div>
+<div class="cloud cloud-right"><img src="images/cloud.png" alt="cloud"></div>
+
+<h1 class="anim-item d1">RECYCLEHELPER<span>.COM</span></h1>
+
+<form id="searchForm" class="search-container anim-item d2">
+  <input type="text" id="searchInput" placeholder="Search (e.g. plastic bottle, book etc.)" required>
+  <button type="submit">🔍</button>
+</form>
+
+<div style="text-align:center;position:relative;z-index:2;" class="anim-item d3">
+  <div class="search-divider">— or —</div>
+  <button class="scan-btn" onclick="openScanner()"><span>📷</span> Scan Item</button>
+</div>
+
+
+<div class="cards-container">
+  <a href="containers.html" class="info-card anim-item d4">
+    <span class="card-text">LEARN ABOUT THE RIGHT TRASH CONTAINER</span>
+    <div class="img-wrapper"><img src="images/trashcan.png" alt="Bin" class="card-img"></div>
+  </a>
+  <a href="whichitems.html" class="info-card anim-item d5">
+    <span class="card-text">LEARN ABOUT THE ITEMS TO RECYCLE</span>
+    <div class="img-wrapper"><img src="images/itemstorecycle.png" alt="Items" class="card-img"></div>
+  </a>
+  <a href="benefits.html" class="info-card anim-item d6">
+    <span class="card-text">LEARN ABOUT THE BENEFITS</span>
+    <div class="img-wrapper"><img src="images/benefits.png" alt="Benefits" class="card-img"></div>
+  </a>
+</div>
+
+<h2 class="anim-item d7">EVERY RECYCLED ITEM MAKES A DIFFERENCE! ACT NOW!</h2>
+<!-- AI Scanner overlay -->
+<div class="scan-overlay hidden" id="scanOverlay">
+
+  <!-- idle state -->
+  <div id="scanIdle">
+    <p class="scan-label">Point camera at any item to identify it</p>
+    <div class="scan-box">
+      <video id="scanVideo" autoplay playsinline></video>
+      <div class="scan-line"></div>
+      <canvas id="snapCanvas" style="display:none;"></canvas>
+    </div>
+    <button class="scan-capture-btn" id="captureBtn" onclick="captureAndIdentify()">📸 Identify Item</button>
+    <button class="scan-close" onclick="closeScanner()">Cancel</button>
+  </div>
+
+  <!-- analysing state -->
+  <div id="scanAnalysing" style="display:none; text-align:center;">
+    <div class="scan-spinner"></div>
+    <p class="scan-label" style="margin-top:16px;">Analysing with AI…</p>
+  </div>
+
+  <!-- result state -->
+  <div id="scanResult" style="display:none; text-align:center;">
+    <div class="scan-result-icon">✅</div>
+    <p class="scan-result-name" id="scanResultName"></p>
+    <p class="scan-result-sub" id="scanResultSub"></p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;">
+      <button class="scan-confirm-btn" id="scanConfirmBtn">Search this item ➜</button>
+      <button class="scan-close" onclick="retryScanner()">Try again</button>
+    </div>
+  </div>
+
+  <!-- error state -->
+  <div id="scanError" style="display:none; text-align:center;">
+    <div class="scan-result-icon">❓</div>
+    <p class="scan-label" id="scanErrorMsg">Could not identify the item.</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;">
+      <button class="scan-close" onclick="retryScanner()">Try again</button>
+      <button class="scan-close" onclick="closeScanner()">Close</button>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.scan-capture-btn {
+  background: linear-gradient(135deg,#3db870,#2da890);
+  border: none; border-radius: 50px; padding: 12px 30px;
+  font-family: 'Oswald',sans-serif; font-weight: 700; font-size: 1rem;
+  letter-spacing: 0.06em; color: white; cursor: pointer;
+  box-shadow: 0 6px 24px rgba(45,168,100,0.4);
+  transition: all 0.25s; margin-bottom: 8px;
+}
+.scan-capture-btn:hover { transform: translateY(-2px) scale(1.04); }
+.scan-capture-btn:active { transform: scale(0.97); }
+
+.scan-confirm-btn {
+  background: linear-gradient(135deg,#3db870,#2da890);
+  border: none; border-radius: 50px; padding: 10px 24px;
+  font-family: 'Oswald',sans-serif; font-weight: 700; font-size: 0.95rem;
+  letter-spacing: 0.05em; color: white; cursor: pointer;
+  transition: all 0.22s;
+}
+.scan-confirm-btn:hover { transform: translateY(-2px); }
+
+.scan-result-icon { font-size: 3rem; margin-bottom: 8px; }
+.scan-result-name {
+  font-family: 'Bungee', sans-serif; font-size: 1.6rem;
+  color: white; letter-spacing: 0.04em; margin-bottom: 4px;
+}
+.scan-result-sub {
+  font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+  color: rgba(255,255,255,0.75); max-width: 280px; line-height: 1.5;
+}
+
+.scan-spinner {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 4px solid rgba(61,184,112,0.25);
+  border-top-color: #3db870;
+  animation: spin 0.9s linear infinite;
+  margin: 0 auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<script src="js/main.js"></script>
+<script src="js/search.js"></script>
+<script>
+let scanStream = null;
+
+function openScanner() {
+  const o = document.getElementById('scanOverlay');
+  o.classList.remove('hidden');
+  showScanState('idle');
+
+  navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } })
+    .then(stream => {
+      scanStream = stream;
+      document.getElementById('scanVideo').srcObject = stream;
+    })
+    .catch(() => {
+      o.classList.add('hidden');
+      alert('Camera not available. Please type the item name in the search box.');
+    });
+}
+
+function closeScanner() {
+  document.getElementById('scanOverlay').classList.add('hidden');
+  stopStream();
+}
+
+function retryScanner() {
+  showScanState('idle');
+}
+
+function stopStream() {
+  if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+  const v = document.getElementById('scanVideo');
+  if (v.srcObject) { v.srcObject = null; }
+}
+
+function showScanState(state) {
+  document.getElementById('scanIdle').style.display      = state === 'idle'      ? 'flex' : 'none';
+  document.getElementById('scanAnalysing').style.display = state === 'analysing' ? 'flex' : 'none';
+  document.getElementById('scanResult').style.display    = state === 'result'    ? 'flex' : 'none';
+  document.getElementById('scanError').style.display     = state === 'error'     ? 'flex' : 'none';
+
+  // idle needs column layout
+  if (state === 'idle') document.getElementById('scanIdle').style.flexDirection = 'column';
+  if (state === 'analysing') document.getElementById('scanAnalysing').style.flexDirection = 'column';
+  if (state === 'result') document.getElementById('scanResult').style.flexDirection = 'column';
+  if (state === 'error') document.getElementById('scanError').style.flexDirection = 'column';
+}
+
+async function captureAndIdentify() {
+  const video  = document.getElementById('scanVideo');
+  const canvas = document.getElementById('snapCanvas');
+
+  // Snapshot
+  canvas.width  = video.videoWidth  || 640;
+  canvas.height = video.videoHeight || 480;
+  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+  const base64 = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+
+  showScanState('analysing');
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 200,
+        messages: [{
+          role: 'user',
+          content: [
+            {
+              type: 'image',
+              source: { type: 'base64', media_type: 'image/jpeg', data: base64 }
+            },
+            {
+              type: 'text',
+              text: `You are a recycling assistant. Look at this image and identify the main physical item shown.
+Reply with ONLY a JSON object in this exact format, nothing else:
+{"item": "plastic bottle", "confidence": "high", "note": "Clear PET water bottle with cap"}
+
+The "item" must be a simple common name (e.g. "plastic bottle", "glass jar", "cardboard box", "newspaper", "aluminum can", "smartphone", "laptop", "t-shirt", "light bulb", "battery", "tin can", "plastic bag", "pizza box", "book", "wine bottle").
+If you cannot identify any item clearly, set confidence to "low".`
+            }
+          ]
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.[0]?.text || '';
+
+    let parsed;
+    try {
+      // strip any markdown fences just in case
+      const clean = text.replace(/```json|```/g, '').trim();
+      parsed = JSON.parse(clean);
+    } catch(e) {
+      throw new Error('Could not parse AI response');
+    }
+
+    if (parsed.confidence === 'low' || !parsed.item) {
+      document.getElementById('scanErrorMsg').textContent = "Couldn't identify the item clearly. Try better lighting or move closer.";
+      showScanState('error');
+      return;
+    }
+
+    // Show result
+    document.getElementById('scanResultName').textContent = parsed.item.toUpperCase();
+    document.getElementById('scanResultSub').textContent  = parsed.note || '';
+
+    // Wire up confirm button
+    const confirmBtn = document.getElementById('scanConfirmBtn');
+    confirmBtn.onclick = () => {
+      const results = searchItems(parsed.item);
+      if (results.length === 0) {
+        document.getElementById('scanErrorMsg').textContent = `"${parsed.item}" is not in our database yet. Try searching manually.`;
+        showScanState('error');
+        return;
+      }
+      const item = results[0];
+      saveState('currentItem', item);
+      saveState('lastSearch', parsed.item);
+      saveState('selectedDetails', {});
+      saveState('selectedMaterial', null);
+      closeScanner();
+      document.body.style.opacity = '0';
+      document.body.style.transition = 'opacity 0.3s ease';
+      setTimeout(() => { window.location.href = 'item.html'; }, 290);
+    };
+
+    showScanState('result');
+
+  } catch(err) {
+    console.error('Scanner error:', err);
+    document.getElementById('scanErrorMsg').textContent = 'AI identification failed. Check your connection and try again.';
+    showScanState('error');
+  }
+}
+</script>
+<script src="js/main.js"></script>
+<script src="js/search.js"></script>
+<script>
+
+</script>
+</body>
+</html>

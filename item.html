@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Item Details — RecycleHelper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Oswald:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/mansstils.css">
+</head>
+<body>
+<nav>
+  <a href="index.html"      class="nav-link">Home</a>
+  <a href="aboutus.html"    class="nav-link">About us</a>
+  <a href="ourmission.html" class="nav-link">Our mission</a>
+  <a href="donate.html"     class="nav-link">Donate</a>
+</nav>
+
+<div class="cloud cloud-left"><img src="images/cloud.png" alt="cloud"></div>
+<div class="cloud cloud-right"><img src="images/cloud.png" alt="cloud"></div>
+
+<h4 id="displayItemName" class="anim-item d1">RECYCLEHELPER</h4>
+
+<form id="searchForm" class="search-container small anim-item d2">
+  <input type="text" id="searchInput" placeholder="Search another item..." required>
+  <button type="submit">🔍</button>
+</form>
+
+<div class="container">
+
+  <!-- TOP ROW: image left | lifehack tips right -->
+  <div class="item-top anim-item d2">
+
+    <div class="item-image-panel anim-left d2">
+      <img id="itemPicture" src="images/placeholder.png" alt="Item">
+    </div>
+
+    <div class="lifehack-tips-panel anim-right d2">
+      <h3>♻ Lifehacks for recycling</h3>
+      <div class="tips-list" id="tipsList"></div>
+    </div>
+
+  </div>
+
+  <!-- DETAIL QUESTIONS -->
+  <div id="detailsSection"></div>
+
+  <!-- MATERIALS -->
+  <div class="materials-section anim-item d5">
+    <h3>POSSIBLE MATERIALS</h3>
+    <div class="materials-grid" id="materialGrid"></div>
+  </div>
+
+  <div class="action-btn-container">
+    <button id="nextBtn" class="primary-btn" style="display:none;">
+      Calculate Recycling Impact ➜
+    </button>
+  </div>
+
+</div>
+
+<h2 class="anim-item d9">EVERY RECYCLED ITEM MAKES A DIFFERENCE! ACT NOW!</h2>
+
+<script src="js/main.js"></script>
+<script src="js/search.js"></script>
+<script src="js/item.js"></script>
+</body>
+</html>
